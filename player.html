@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>個人成績</title>
+  <meta name="description" content="選手ごとの成績・推移・対戦成績">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="player-page">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="back" href="index.html" id="backLink">‹ 一覧へ</a>
+      <select id="playerSelect" class="player-select" aria-label="選手を切り替え"></select>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="source" id="sourceInfo">データを読み込み中…</p>
+
+    <div id="notFound" class="card" hidden>
+      <p class="empty">選手が見つかりませんでした。<a href="index.html">一覧へ戻る</a></p>
+    </div>
+
+    <div id="content" hidden>
+      <!-- プロフィール -->
+      <section class="hero">
+        <div class="hero-main">
+          <h1 id="playerName"></h1>
+          <p class="hero-rank" id="heroRank"></p>
+        </div>
+        <div class="hero-total">
+          <div class="label" id="heroTotalLabel">合計</div>
+          <div class="big" id="heroTotal"></div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="表示期間">
+        <div class="month-tabs" id="monthTabs" role="tablist"></div>
+      </section>
+
+      <section class="stats stats-8" id="tiles"></section>
+
+      <!-- 着順分布 -->
+      <section class="card">
+        <div class="card-head"><h2>着順分布 <span class="sub" id="distLabel"></span></h2></div>
+        <div class="dist-bar" id="distBar"></div>
+        <ul class="dist-legend" id="distLegend"></ul>
+      </section>
+
+      <!-- 推移グラフ -->
+      <section class="card">
+        <div class="card-head">
+          <h2 id="chartTitle">成績推移</h2>
+          <div class="seg" id="chartMode" role="group" aria-label="グラフの種類">
+            <button data-mode="cumulative" class="active">累計</button>
+            <button data-mode="monthly">月別合計</button>
+            <button data-mode="rank">月間順位</button>
+          </div>
+        </div>
+        <p class="hint" id="chartNote" hidden></p>
+        <div class="chart-box"><canvas id="trendChart" aria-label="個人成績の推移グラフ"></canvas></div>
+      </section>
+
+      <!-- 月別成績 -->
+      <section class="card">
+        <div class="card-head"><h2>月別成績</h2></div>
+        <p class="hint">行をタップするとその月の成績に切り替わります</p>
+        <div class="table-scroll">
+          <table class="plain" id="monthTable">
+            <thead>
+              <tr>
+                <th>月</th>
+                <th class="num">対局</th>
+                <th class="num">合計</th>
+                <th class="num pc">平均</th>
+                <th class="num">平均順位</th>
+                <th class="num pc">着順</th>
+                <th class="num">月間順位</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 対戦相手別 -->
+      <section class="card">
+        <div class="card-head"><h2>対戦相手別 <span class="sub" id="vsLabel"></span></h2></div>
+        <p class="hint">先着率＝同じ卓で相手より上の順位だった割合</p>
+        <div class="table-scroll">
+          <table class="plain" id="vsTable">
+            <thead>
+              <tr>
+                <th>相手</th>
+                <th class="num">同卓</th>
+                <th class="num">先着率</th>
+                <th class="num">自分の合計</th>
+                <th class="num pc">自分の平均順位</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button class="more-btn" id="vsMore" hidden></button>
+      </section>
+
+      <!-- 対局履歴 -->
+      <section class="card">
+        <div class="card-head"><h2>対局履歴 <span class="sub" id="logLabel"></span></h2></div>
+        <ul class="plog" id="gameLog"></ul>
+        <button class="more-btn" id="logMore" hidden></button>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap footer"><small><a href="index.html">‹ 一覧へ戻る</a></small></footer>
+
+  <script src="common.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

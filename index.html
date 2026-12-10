@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成績管理</title>
+  <meta name="description" content="Excelの対局データから月別成績・ランキング・推移グラフを表示します">
+  <link rel="stylesheet" href="style.css">
+  <!-- SheetJS（公式CDN） -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <h1>成績管理</h1>
+      <label class="file-btn">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+        Excelを読み込む
+      </label>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="source" id="sourceInfo">データを読み込み中…</p>
+
+    <!-- フィルタ -->
+    <section class="controls" aria-label="表示条件">
+      <div class="month-tabs" id="monthTabs" role="tablist"></div>
+      <div class="search">
+        <input type="search" id="searchInput" placeholder="氏名で検索" aria-label="氏名検索">
+      </div>
+    </section>
+
+    <!-- 概要 -->
+    <section class="stats" id="summary"></section>
+
+    <!-- ランキング -->
+    <section class="card">
+      <div class="card-head">
+        <h2>ランキング <span class="sub" id="rankingLabel"></span></h2>
+      </div>
+      <ol class="podium" id="podium"></ol>
+    </section>
+
+    <!-- 成績表 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>成績一覧</h2>
+        <div class="sort-select">
+          <label for="sortSelect">並び替え</label>
+          <select id="sortSelect">
+            <option value="total:desc">合計点 高い順</option>
+            <option value="total:asc">合計点 低い順</option>
+            <option value="avg:desc">平均点 高い順</option>
+            <option value="avgRank:asc">平均順位 良い順</option>
+            <option value="topRate:desc">トップ率 高い順</option>
+            <option value="best:desc">最高点 高い順</option>
+            <option value="games:desc">対局数 多い順</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint">見出しまたはメニューで並び替え／選手をタップすると個人ページへ</p>
+      <div class="table-scroll">
+        <table class="grid" id="statsTable">
+          <thead>
+            <tr>
+              <th data-key="rank" class="num">順位</th>
+              <th data-key="name" class="name-col">氏名</th>
+              <th data-key="total" class="num">合計</th>
+              <th data-key="games" class="num">対局</th>
+              <th data-key="avg" class="num">平均</th>
+              <th data-key="avgRank" class="num">平均順位</th>
+              <th data-key="r1" class="num">1着</th>
+              <th data-key="r2" class="num">2着</th>
+              <th data-key="r3" class="num">3着</th>
+              <th data-key="r4" class="num">4着</th>
+              <th data-key="topRate" class="num">トップ率</th>
+              <th data-key="lastRate" class="num">ラス率</th>
+              <th data-key="best" class="num">最高</th>
+              <th class="go" aria-hidden="true"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty" id="tableEmpty" hidden>該当する選手がいません</p>
+    </section>
+
+    <!-- グラフ -->
+    <section class="card">
+      <div class="card-head">
+        <h2 id="chartTitle">月別推移</h2>
+        <div class="seg" id="chartMode" role="group" aria-label="グラフの種類">
+          <button data-mode="monthly" class="active">月別合計</button>
+          <button data-mode="cumulative">累計</button>
+          <button data-mode="games">対局ごと</button>
+        </div>
+      </div>
+      <div class="chip-bar">
+        <div class="chips" id="playerChips"></div>
+        <div class="chip-actions">
+          <button class="link-btn" id="chipTop">上位5名</button>
+          <button class="link-btn" id="chipClear">クリア</button>
+        </div>
+      </div>
+      <p class="hint" id="chartNote"></p>
+      <div class="chart-box"><canvas id="trendChart" aria-label="成績推移グラフ"></canvas></div>
+    </section>
+
+    <!-- 対局ログ -->
+    <section class="card">
+      <div class="card-head">
+        <h2>対局履歴 <span class="sub" id="logLabel"></span></h2>
+      </div>
+      <div class="log" id="gameLog"></div>
+      <button class="more-btn" id="logMore" hidden></button>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <small>Excel形式：A列＝月、以降「選手名・得点」の組を順に並べてください（1行＝1対局）</small>
+  </footer>
+
+  <div class="drop-overlay" id="dropOverlay">ここにExcelをドロップ</div>
+
+  <script src="common.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
