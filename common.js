@@ -7,6 +7,8 @@ window.Seiseki = (() => {
 
   const DATA_URL = 'data/jankasu.xlsx';
   const STORE_KEY = 'seiseki:uploaded'; // 画面から読み込んだExcelをページ間で引き継ぐ
+  // 画面からのExcel読み込み（ボタン・ドラッグ＆ドロップ）を許可するか
+  const ALLOW_UPLOAD = false;
 
   // 系列色（ライト／ダーク）
   const SERIES = {
@@ -111,8 +113,9 @@ window.Seiseki = (() => {
 
   /** データ取得：読み込み済みのExcelがあればそれを、なければ data/ のExcelを使う */
   async function loadData() {
-    const saved = readUploaded();
+    const saved = ALLOW_UPLOAD ? readUploaded() : null;
     if (saved) return { ...saved, uploaded: true };
+    if (!ALLOW_UPLOAD) clearUploaded();
     const res = await fetch(DATA_URL);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const parsed = parseWorkbook(await res.arrayBuffer());
@@ -175,7 +178,7 @@ window.Seiseki = (() => {
   }
 
   return {
-    DATA_URL, SERIES,
+    DATA_URL, SERIES, ALLOW_UPLOAD,
     $, esc, round1, fmtPt, fmtPct, signCls, norm, isDark, cssVar, playerUrl,
     parseWorkbook, loadData, saveUploaded, clearUploaded,
     aggregate, filterMonth, monthFromQuery, renderMonthTabs,

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const {
-    SERIES, $, esc, round1, fmtPt, fmtPct, signCls, norm, isDark, cssVar, playerUrl,
+    SERIES, ALLOW_UPLOAD, $, esc, round1, fmtPt, fmtPct, signCls, norm, isDark, cssVar, playerUrl,
     parseWorkbook, loadData, saveUploaded, clearUploaded, aggregate, filterMonth, monthFromQuery, renderMonthTabs,
   } = window.Seiseki;
 
@@ -76,7 +76,7 @@
       applyData(data, monthFromQuery(data.months));
     } catch (e) {
       console.error(e);
-      $('sourceInfo').textContent = 'データを取得できませんでした。右上の「Excelを読み込む」からファイルを選択してください。';
+      $('sourceInfo').textContent = 'データを取得できませんでした。';
     }
   }
 
@@ -393,24 +393,27 @@
     renderChart();
   });
 
-  $('fileInput').addEventListener('change', (e) => { loadFile(e.target.files[0]); e.target.value = ''; });
-  $('sourceInfo').addEventListener('click', (e) => {
-    if (e.target.id !== 'resetData') return;
-    clearUploaded();
-    state.month = 'all';
-    syncUrl();
-    init();
-  });
+  // 画面からのExcel読み込み（common.js の ALLOW_UPLOAD が true のときだけ有効）
+  if (ALLOW_UPLOAD) {
+    if ($('fileInput')) $('fileInput').addEventListener('change', (e) => { loadFile(e.target.files[0]); e.target.value = ''; });
+    $('sourceInfo').addEventListener('click', (e) => {
+      if (e.target.id !== 'resetData') return;
+      clearUploaded();
+      state.month = 'all';
+      syncUrl();
+      init();
+    });
 
-  // ドラッグ＆ドロップ
-  let dragDepth = 0;
-  window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; $('dropOverlay').classList.add('show'); });
-  window.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('dropOverlay').classList.remove('show'); } });
-  window.addEventListener('dragover', (e) => e.preventDefault());
-  window.addEventListener('drop', (e) => {
-    e.preventDefault(); dragDepth = 0; $('dropOverlay').classList.remove('show');
-    loadFile(e.dataTransfer.files[0]);
-  });
+    // ドラッグ＆ドロップ
+    let dragDepth = 0;
+    window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; $('dropOverlay').classList.add('show'); });
+    window.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('dropOverlay').classList.remove('show'); } });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault(); dragDepth = 0; $('dropOverlay').classList.remove('show');
+      loadFile(e.dataTransfer.files[0]);
+    });
+  }
 
   $('logMore').addEventListener('click', () => { state.logLimit += 40; renderLog(gamesInPeriod()); });
 
