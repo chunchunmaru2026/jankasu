@@ -88,22 +88,25 @@
 
       <!-- 対戦相手別 -->
       <section class="card">
-        <div class="card-head"><h2>対戦相手別 <span class="sub" id="vsLabel"></span></h2></div>
-        <p class="hint">先着率＝同じ卓で相手より上の順位だった割合</p>
-        <div class="table-scroll">
-          <table class="plain" id="vsTable">
-            <thead>
-              <tr>
-                <th>相手</th>
-                <th class="num">同卓</th>
-                <th class="num">先着率</th>
-                <th class="num">自分の合計</th>
-                <th class="num pc">自分の平均順位</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+        <div class="card-head">
+          <h2>対戦相手別 <span class="sub" id="vsLabel"></span></h2>
+          <div class="seg" id="vsSort" role="group" aria-label="並び替え">
+            <button data-sort="games" class="active">同卓が多い順</button>
+            <button data-sort="diffDesc">得意な相手</button>
+            <button data-sort="diffAsc">苦手な相手</button>
+          </div>
         </div>
+        <details class="howto">
+          <summary>数字の見方</summary>
+          <ul>
+            <li><b>差</b>＝その相手と同卓した対局での「自分の合計 − 相手の合計」。プラスなら相手より稼いでいます。</li>
+            <li><b>自分／相手</b>＝同卓した対局での、それぞれの点の合計。同じ卓の残り2人がマイナスを負うので、両方プラスになることもあります。</li>
+            <li><b>先着率</b>＝同卓した対局で、相手より上の順位だった割合。</li>
+            <li>バーは差の大きさです（中央が0、右がプラス・左がマイナス）。</li>
+            <li>「得意な相手」「苦手な相手」の並び替えでは、同卓3局未満の相手は下に薄く表示します。</li>
+          </ul>
+        </details>
+        <ul class="vs-list" id="vsList"></ul>
         <button class="more-btn" id="vsMore" hidden></button>
       </section>
 

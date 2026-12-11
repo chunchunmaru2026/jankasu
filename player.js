@@ -14,7 +14,9 @@
     chartMode: 'cumulative',
     logLimit: 20,
     vsLimit: 10,
+    vsSort: 'games',
   };
+  const MIN_VS_GAMES = 3; // 得意／苦手の並び替えで上位に出す最低同卓数
   const mqNarrow = window.matchMedia('(max-width: 640px)');
   let chart = null;
 
@@ -103,28 +105,52 @@
       for (const r of g.results) {
         if (r.name === state.name) continue;
         let v = map.get(r.name);
-        if (!v) { v = { name: r.name, games: 0, ahead: 0, myTotal: 0, myRankSum: 0 }; map.set(r.name, v); }
+        if (!v) { v = { name: r.name, games: 0, ahead: 0, myTotal: 0, oppTotal: 0 }; map.set(r.name, v); }
         v.games += 1;
         if (me.rank < r.rank) v.ahead += 1;
-        v.myTotal += me.score;
-        v.myRankSum += me.rank;
+        v.myTotal += me.score;   // 同卓した対局での自分の点
+        v.oppTotal += r.score;   // 同じ対局での相手の点
       }
     }
-    const list = [...map.values()].sort((a, b) => b.games - a.games || b.myTotal - a.myTotal);
+    // 自分と相手の合計は両方プラスになりうる（同じ卓の残り2人がマイナスを負うため）
+    const all = [...map.values()];
+    all.forEach((v) => { v.diff = round1(v.myTotal - v.oppTotal); v.rate = v.ahead / v.games; });
+
+    // 並び替え。「得意／苦手」は同卓が少ない相手で順位が振れやすいので、MIN_VS_GAMES 未満は後ろへ
+    const few = (v) => v.games < MIN_VS_GAMES;
+    const sorters = {
+      games: (a, b) => b.games - a.games || b.diff - a.diff,
+      diffDesc: (a, b) => few(a) - few(b) || b.diff - a.diff,
+      diffAsc: (a, b) => few(a) - few(b) || a.diff - b.diff,
+    };
+    const list = all.sort(sorters[state.vsSort]);
+    document.querySelectorAll('#vsSort button').forEach((b) => b.classList.toggle('active', b.dataset.sort === state.vsSort));
+
     $('vsLabel').textContent = `${periodLabel()}・${list.length}名`;
     const shown = list.slice(0, state.vsLimit);
     $('vsMore').hidden = list.length <= shown.length;
     $('vsMore').textContent = `すべて表示（残り${list.length - shown.length}名）`;
-    $('vsTable').querySelector('tbody').innerHTML = shown.length ? shown.map((v) => {
-      const rate = v.ahead / v.games;
-      return `<tr>
-        <td class="name">${link(v.name)}</td>
-        <td class="num">${v.games}</td>
-        <td class="num"><span class="rate"><span class="rate-bar" style="width:${Math.round(rate * 100)}%"></span></span>${fmtPct(rate)}</td>
-        <td class="num ${signCls(v.myTotal)}">${fmtPt(v.myTotal)}</td>
-        <td class="num pc">${(v.myRankSum / v.games).toFixed(2)}</td>
-      </tr>`;
-    }).join('') : '<tr><td colspan="5" class="empty">対局がありません</td></tr>';
+
+    // 差のバーは、この期間の相手の中で一番大きい差を端として描く
+    const maxAbs = Math.max(...list.map((v) => Math.abs(v.diff)), 1);
+    $('vsList').innerHTML = shown.length ? shown.map((v) => {
+      const w = (Math.abs(v.diff) / maxAbs) * 50; // 片側の最大は50%
+      const bar = v.diff >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`;
+      return `<li class="vs-row ${few(v) ? 'few' : ''}">
+        <div class="vs-name">
+          ${link(v.name)}
+          <small>${v.games}局・先着 ${fmtPct(v.rate)}</small>
+        </div>
+        <div class="vs-pts">
+          <span><em>自分</em><span class="${signCls(v.myTotal)}">${fmtPt(v.myTotal)}</span></span>
+          <span><em>相手</em><span class="${signCls(v.oppTotal)}">${fmtPt(v.oppTotal)}</span></span>
+        </div>
+        <div class="vs-diff">
+          <b class="${signCls(v.diff)}"><em>差</em>${fmtPt(v.diff)}</b>
+          <span class="dbar" aria-hidden="true"><i class="${v.diff >= 0 ? 'pos' : 'neg'}" style="${bar}"></i></span>
+        </div>
+      </li>`;
+    }).join('') : '<li class="empty">この期間の対局はありません</li>';
   }
 
   function renderLog(games) {
@@ -303,7 +329,13 @@
   });
   $('playerSelect').addEventListener('change', (e) => { location.href = playerUrl(e.target.value, state.month); });
   $('logMore').addEventListener('click', () => { state.logLimit += 40; renderLog(filterMonth(state.games, state.month)); });
-  $('vsMore').addEventListener('click', () => { state.vsLimit = Infinity; renderVs(filterMonth(state.games, state.month)); });
+  $('vsSort').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state.vsSort = b.dataset.sort;
+    renderVs(filterMonth(state.games, state.month));
+  });
+  $('vsMore').addEventListener('click',() => { state.vsLimit = Infinity; renderVs(filterMonth(state.games, state.month)); });
   mqNarrow.addEventListener('change', () => { if (state.games.length) renderChart(); });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.games.length) renderAll(); });
 
